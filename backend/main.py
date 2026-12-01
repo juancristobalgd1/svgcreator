@@ -86,5 +86,5 @@ async def convert(
     return {"svg": svg, "backend": engine.name, **extra}
 
 
-frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+frontend_dir = Path(__file__).resolve().parent.parent / "docs"
 app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
