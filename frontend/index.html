@@ -158,6 +158,7 @@
       <h1>svgcreator</h1>
       <p>imagen a svg editable, en tu propio servidor</p>
     </div>
+    <span id="demoBadge" hidden style="font-size:11.5px;padding:3px 9px;border-radius:999px;background:#fdecec;color:#c23b3b;font-weight:600;margin-left:8px">modo demo</span>
     <span class="src">motor: <a href="https://huggingface.co/baidu/Unlimited-SVG" target="_blank" rel="noopener">baidu/Unlimited-SVG</a></span>
   </div>
 </header>
@@ -266,6 +267,23 @@
       status = el("status"), elapsed = el("elapsed"), toasts = el("toasts");
 
   var state = { file: null, url: null, svg: null, svgUrl: null, temp: 0, timer: null, phase: null, abort: null };
+  var demoMode = false;
+  var DEMO_SVG = [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">',
+    '<rect width="512" height="512" rx="48" fill="#f4f4f5"/>',
+    '<circle cx="256" cy="216" r="104" fill="none" stroke="#5b5bd6" stroke-width="14"/>',
+    '<path d="M148 384 L364 384" stroke="#18181b" stroke-width="14" stroke-linecap="round"/>',
+    '<text x="256" y="452" text-anchor="middle" font-family="monospace" font-size="34" fill="#52525b">svgcreator</text>',
+    '<text x="256" y="480" text-anchor="middle" font-family="monospace" font-size="16" fill="#a3a3ae">svg de demostracion</text>',
+    '</svg>'].join("");
+  fetch("/api/health")
+    .then(function (r) {
+      return r.ok && (r.headers.get("content-type") || "").indexOf("json") !== -1;
+    })
+    .catch(function () { return false; })
+    .then(function (ok) {
+      if (!ok) { demoMode = true; document.getElementById("demoBadge").hidden = false; }
+    });
 
   function toast(msg, ok) {
     var t = document.createElement("div");
@@ -339,6 +357,7 @@
 
   function convert() {
     if (!state.file) return;
+    if (demoMode) { return runDemo(); }
     var fd = new FormData();
     fd.append("file", state.file, state.file.name || "imagen.png");
     fd.append("temperature", String(state.temp));
@@ -369,6 +388,25 @@
         toast(err.message || "fallo la conversión", false);
         show(previewRow);
       });
+  }
+
+  function runDemo() {
+    startLoading();
+    setTimeout(function () {
+      stopLoading();
+      state.svg = DEMO_SVG;
+      if (state.svgUrl) URL.revokeObjectURL(state.svgUrl);
+      state.svgUrl = URL.createObjectURL(new Blob([state.svg], { type: "image/svg+xml" }));
+      el("origImg").src = state.url;
+      el("svgImg").src = state.svgUrl;
+      el("svgCode").textContent = state.svg;
+      el("tabView").setAttribute("aria-pressed", "true");
+      el("tabCode").setAttribute("aria-pressed", "false");
+      el("svgBody").style.display = "grid";
+      el("svgCode").classList.remove("on");
+      show(result);
+      toast("backend no disponible: svg de demostración");
+    }, 2600);
   }
 
   // eventos
