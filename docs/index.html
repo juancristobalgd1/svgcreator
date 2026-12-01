@@ -312,6 +312,16 @@
     drop.style.display = (section === null) ? "" : "none";
   }
 
+  function showInput() {
+    drop.style.display = "none";
+    previewRow.hidden = false;
+    controls.hidden = false;
+    loading.hidden = true;
+    loading.classList.remove("on");
+    result.hidden = true;
+    result.classList.remove("on");
+  }
+
   function reset() {
     if (state.timer) { clearInterval(state.timer); state.timer = null; }
     if (state.abort) { state.abort.abort(); state.abort = null; }
@@ -333,7 +343,7 @@
     fname.textContent = file.name || "imagen pegada";
     fsize.textContent = humanSize(file.size);
     el("svgCode").textContent = "";
-    show(previewRow);
+    showInput();
   }
 
   // carga
@@ -384,9 +394,9 @@
       })
       .catch(function (err) {
         stopLoading();
-        if (err && err.name === "AbortError") { toast("Conversión cancelada"); show(previewRow); return; }
+        if (err && err.name === "AbortError") { toast("Conversión cancelada"); showInput(); return; }
         toast(err.message || "fallo la conversión", false);
-        show(previewRow);
+        showInput();
       });
   }
 
